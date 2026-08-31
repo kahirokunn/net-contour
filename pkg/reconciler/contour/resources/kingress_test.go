@@ -572,7 +572,7 @@ func TestMakeEndpointProbeIngress(t *testing.T) {
 			},
 		},
 	}, {
-		name: "single external domain with split (w/ prev no overlap)",
+		name: "single external domain with split (w/ prev no overlap and host rewrite)",
 		ing: &v1alpha1.Ingress{
 			ObjectMeta: metav1.ObjectMeta{
 				Namespace: "foo",
@@ -646,6 +646,9 @@ func TestMakeEndpointProbeIngress(t *testing.T) {
 						Set: []v1.HeaderValue{{
 							Name:  "Foo",
 							Value: "bar",
+						}, {
+							Name:  "host",
+							Value: "previous.internal.example",
 						}, {
 							Name:  "K-Network-Hash",
 							Value: "99dbaae65d712842149f0be3a930d0e229226f86fadddd36bb7b87b0a38ffd3e",
@@ -727,6 +730,7 @@ func TestMakeEndpointProbeIngress(t *testing.T) {
 					Visibility: v1alpha1.IngressVisibilityExternalIP,
 					HTTP: &v1alpha1.HTTPIngressRuleValue{
 						Paths: []v1alpha1.HTTPIngressPath{{
+							RewriteHost: "previous.internal.example",
 							Splits: []v1alpha1.IngressBackendSplit{{
 								IngressBackend: v1alpha1.IngressBackend{
 									ServiceNamespace: "foo",
@@ -757,6 +761,7 @@ func TestMakeEndpointProbeIngress(t *testing.T) {
 					Visibility: v1alpha1.IngressVisibilityExternalIP,
 					HTTP: &v1alpha1.HTTPIngressRuleValue{
 						Paths: []v1alpha1.HTTPIngressPath{{
+							RewriteHost: "previous.internal.example",
 							Splits: []v1alpha1.IngressBackendSplit{{
 								IngressBackend: v1alpha1.IngressBackend{
 									ServiceNamespace: "foo",

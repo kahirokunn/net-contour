@@ -19,6 +19,7 @@ package resources
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	v1 "github.com/projectcontour/contour/apis/projectcontour/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -74,6 +75,15 @@ func MakeEndpointProbeIngress(ctx context.Context, ing *v1alpha1.Ingress, previo
 		}
 
 		for _, route := range proxy.Spec.Routes {
+			rewriteHost := ""
+			if route.RequestHeadersPolicy != nil {
+				for _, header := range route.RequestHeadersPolicy.Set {
+					if strings.EqualFold(header.Name, "Host") {
+						rewriteHost = header.Value
+						break
+					}
+				}
+			}
 			hasPath := false
 			for _, cond := range route.Conditions {
 				if cond.Prefix != "" {
@@ -87,6 +97,7 @@ func MakeEndpointProbeIngress(ctx context.Context, ing *v1alpha1.Ingress, previo
 						Port:            intstr.FromInt(svc.Port),
 						RawVisibilities: sets.New[string](),
 						HasPath:         hasPath,
+						RewriteHost:     rewriteHost,
 					}
 				}
 				si.RawVisibilities.Insert(string(vis))
